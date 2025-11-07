@@ -1,3 +1,4 @@
 _pycache
 .idea
+sentiment_lstm_model.pkl
 training.1600000.processed.noemotion.csv
