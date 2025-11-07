@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.0/css/all.min.css"
+      integrity="sha512-10/jx2EXwxxWqCLX/hHth/vu2KY3jCF70dCQB8TSgNjbCVAC/8vai53GfMDrO2Emgwccf2pJqxct9ehpzG+MTw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <title>login</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: sans-serif;
+        color: white;
+      }
+
+      body {
+        height: 100vh;
+        width: 100%;
+        display: grid;
+        place-items: center;
+        background: url("../static/gradient-wallpaper.jpg");
+        background-size: cover;
+        background-repeat: no-repeat;
+        color: white;
+      }
+
+      .login-container {
+        height: 578px;
+        width: 380px;
+        background-color: rgba(0, 0, 0, 0.197);
+        position: relative;
+        overflow: hidden;
+        color: white;
+      }
+
+      .btn-containter {
+        width: calc(100% - 80px);
+        position: relative;
+        border-radius: 20px;
+        box-shadow: 0px 0px 10px rgba(187, 182, 182, 0.76);
+        margin: 6% auto;
+        padding: 7px 40px;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .btn {
+        border: 0;
+        outline: none;
+        background-color: transparent;
+        padding: 3px 15px;
+        margin-right: 20px;
+        margin-left: 20px;
+        cursor: pointer;
+        position: relative;
+      }
+
+      #bck {
+        position: absolute;
+        top: 0;
+        left: 0;
+        /* background: rgb(224,20,20); */
+        background: linear-gradient(
+          to bottom right,
+          rgba(224, 20, 20, 0.6) 0%,
+          rgba(21, 76, 172, 0.5) 100%
+        );
+        width: 150px;
+        height: 100%;
+        border-radius: 20px;
+        /* z-index:-1; */
+        cursor: pointer;
+        transition: 0.5s;
+      }
+
+      .form-section {
+        position: absolute;
+        width: 100%;
+        padding: 40px 40px;
+        /* overflow: hidden; */
+      }
+
+      .social-icons {
+        position: absolute;
+        width: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        justify-content: space-around;
+        padding: 0px 40px;
+      }
+
+      .get-icons {
+        position: relative;
+        width: 40px;
+        background-color: rgba(184, 179, 179, 0.308);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+
+      .fa-brands {
+        font-size: 20px;
+        padding: 10px 0px;
+      }
+
+      .log {
+        display: block;
+        width: 100%;
+        border-top: 0;
+        border-left: 0;
+        border-right: 0;
+        border-bottom: 1.5px solid rgba(225, 218, 218, 0.826);
+        padding-bottom: 10px;
+        margin-bottom: 30px;
+        outline: none;
+        background-color: transparent;
+      }
+
+      .fill {
+        position: absolute;
+        padding-top: 80px;
+        width: 300px;
+        transition: 0.5s;
+      }
+
+      #Remember {
+        font-size: 12px;
+        color: #777;
+      }
+
+      .submit {
+        padding: 8px 0px;
+        display: block;
+        width: calc(100% - 100px);
+        margin: 10% auto;
+        border-radius: 20px;
+        border: 0;
+        outline: none;
+        background-image: linear-gradient(
+          to bottom right,
+          rgba(45, 45, 165, 0.753),
+          rgba(177, 163, 43, 0.781)
+        );
+        cursor: pointer;
+      }
+
+      .register {
+        left: 450px;
+      }
+
+      .login {
+        left: 40px;
+      }
+
+      .error-popup {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 10px 20px;
+        background-color: red;
+        color: white;
+        border-radius: 5px;
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="login-container">
+      <div class="btn-containter">
+        <div id="bck"></div>
+        <button class="btn actualog">Login</button>
+        <button class="btn actualreg">Register</button>
+      </div>
+
+      <div class="form-section">
+        <form method="POST" action="{{ url_for('login') }}">
+          <div class="social-icons">
+            <span class="get-icons"
+              ><i class="fa-brands fa-facebook-f"></i
+            ></span>
+            <span class="get-icons"><i class="fa-brands fa-twitter"></i></span>
+            <span class="get-icons"
+              ><i class="fa-brands fa-instagram"></i
+            ></span>
+          </div>
+
+          <div class="fill login">
+            <input
+              type="email"
+              name="email"
+              class="log"
+              placeholder="user id"
+              required
+            />
+            <input
+              type="password"
+              name="password"
+              class="log"
+              placeholder="password"
+              required
+            />
+            <input type="checkbox" class="check" />
+            <span id="Remember">Remember me</span>
+
+            <button class="submit logo">Login</button>
+          </div>
+        </form>
+
+        <div class="fill register">
+          <form
+            method="POST"
+            action="{{ url_for('register') }}"
+            enctype="multipart/form-data"
+          >
+            <input
+              type="text"
+              name="first_name"
+              class="log"
+              placeholder="First Name"
+            />
+            <input
+              type="text"
+              name="last_name"
+              class="log"
+              placeholder="Last Name"
+            />
+            <input
+              type="email"
+              name="email"
+              class="log"
+              placeholder="email id"
+              required
+            />
+            <input
+              type="password"
+              name="password"
+              class="log"
+              placeholder="password"
+              required
+            />
+            <input
+              type="file"
+              name="profile_picture"
+              class="log"
+              id="profile_picture"
+            />
+
+            <input type="checkbox" class="check" />
+            <span id="Remember">I agree to terms and conditions</span>
+
+            <button class="submit regist">Register</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-popup" id="error-popup">
+      Invalid credentials. Please register first if you are not registered.
+    </div>
+
+    <script>
+      const x = document.querySelector(".register");
+      const y = document.querySelector(".login");
+      const btn = document.querySelectorAll(".btn");
+      const z = document.getElementById("bck");
+      const errorPopup = document.getElementById("error-popup");
+
+      btn.forEach((sub) =>
+        sub.addEventListener("click", () => {
+          if (sub.classList.contains("actualog")) {
+            y.style.left = "40px";
+            x.style.left = "450px";
+            z.style.left = "0";
+          } else {
+            y.style.left = "-450px";
+            x.style.left = "40px";
+            z.style.left = "150px";
+          }
+        })
+      );
+
+      <!-- const showError = {{ ('true' if 'error' in get_flashed_messages(category_filter=['error']) else 'false') |tojson }}; -->
+    </script>
+  </body>
+</html>

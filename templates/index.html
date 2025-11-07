@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>YouTube Comment Extractor</title>
+    <style>
+      /* Google Fonts - Poppins */
+      @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+      body {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: url("../static/gradient-wallpaper.jpg");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+      }
+      #urlForm {
+        padding: 2rem;
+        height: fit-content;
+        position: absolute;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        justify-content: center;
+        align-items: center;
+        top: 0;
+        color: cyan;
+      }
+
+      .container {
+        display: flex;
+        border-radius: 8px;
+        background: transparent;
+        gap: 2rem;
+        margin-top: 6rem;
+      }
+      input[type="text"] {
+        border: 0;
+        outline: none;
+        background-color: transparent;
+        border-bottom: 2px solid rgb(84, 255, 255);
+        padding: 5px 10px;
+        color: cyan;
+      }
+      input[type="text"]::placeholder {
+        color: rgba(0, 255, 255, 0.498);
+        font-size: 16px;
+      }
+      .btn {
+        display: block;
+        width: 50%;
+        box-shadow: 0px 0px 5px 5px rgba(0, 0, 0, 0.549);
+        background-color: rgba(211, 211, 211, 0.515);
+        border: 0;
+        color: rgb(15, 247, 247);
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .mood-contain {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        padding: 0.5rem;
+        box-shadow: 0px 0px 5px 5px rgba(0, 0, 0, 0.549);
+      }
+      .mood-contain > div:nth-child(2) {
+        color: cyan;
+        font-size: 18px;
+        padding-top: 8px;
+      }
+      .circular-progress {
+        position: relative;
+        height: 250px;
+        width: 250px;
+        border-radius: 50%;
+        background: conic-gradient(#7d2ae8 3.6deg, #c8c7c7 0deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .circular-progress::before {
+        content: "";
+        position: absolute;
+        height: 210px;
+        width: 210px;
+        border-radius: 50%;
+        background-color: #fff;
+      }
+      .progress-value {
+        position: relative;
+        font-size: 40px;
+        font-weight: 600;
+        color: #7d2ae8;
+      }
+      .text {
+        font-size: 30px;
+        font-weight: 500;
+        color: #606060;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        z-index: 1;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        overflow: auto;
+        background-color: rgb(0, 0, 0);
+        background-color: rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-content {
+        background-color: rgba(0, 0, 0, 0.546);
+        padding: 20px;
+        width: 70%;
+        text-align: center;
+      }
+      .loader {
+        border: 16px solid #f3f3f3;
+        border-radius: 50%;
+        border-top: 16px solid #3498db;
+        width: 120px;
+        height: 120px;
+        animation: spin 2s linear infinite;
+        margin: auto;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <form id="urlForm">
+      <h1>YouTube Comment Extractor</h1>
+      <div class="url_input">
+        <label for="video_url">Enter YouTube Video URL:</label>
+        <input
+          type="text"
+          id="video_url"
+          name="video_url"
+          placeholder="Link..."
+          required
+        />
+      </div>
+      <button class="btn" type="submit">Get Comments</button>
+    </form>
+
+    <div class="container">
+      <div class="mood-contain">
+        <div class="circular-progress positive">
+          <span class="progress-value">0%</span>
+        </div>
+        <div>Positive</div>
+      </div>
+      <div class="mood-contain">
+        <div class="circular-progress neutral">
+          <span class="progress-value">0%</span>
+        </div>
+        <div>Neutral</div>
+      </div>
+      <div class="mood-contain">
+        <div class="circular-progress negative">
+          <span class="progress-value">0%</span>
+        </div>
+        <div>Negative</div>
+      </div>
+    </div>
+
+    <!-- Preloader Modal -->
+    <div id="preloader-modal" class="modal">
+      <div class="modal-content">
+        <div class="loader"></div>
+        <p id="preloader-text">Processing the comments...</p>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const form = document.getElementById("urlForm");
+        const preloaderModal = document.getElementById("preloader-modal");
+        const preloaderText = document.getElementById("preloader-text");
+
+        // Ensure modal is hidden on initial page load
+        preloaderModal.style.display = "none";
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const video_url = document.getElementById("video_url").value;
+
+          // Show the preloader modal
+          preloaderText.textContent = "Processing the comments...";
+          preloaderModal.style.display = "flex";
+
+          fetch("/get_comments", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/x-www-form-urlencoded",
+            },
+            body: "video_url=" + encodeURIComponent(video_url),
+          })
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error(
+                  "Network response was not ok " + response.statusText
+                );
+              }
+              return response.json();
+            })
+            .then((data) => {
+              updateProgressBars(data.comments);
+
+              // Hide the preloader modal after processing the comments
+              preloaderModal.style.display = "none";
+            })
+            .catch((error) => {
+              console.error("Fetch error:", error);
+              preloaderModal.style.display = "none";
+            });
+        });
+
+        function updateProgressBars(comments) {
+          const sentimentCounts = {
+            Positive: 0,
+            Negative: 0,
+            Neutral: 0,
+          };
+
+          comments.forEach((comment) => {
+            if (comment.Sentiment in sentimentCounts) {
+              sentimentCounts[comment.Sentiment]++;
+            }
+          });
+
+          const totalComments = comments.length;
+          const positivePercentage = (
+            (sentimentCounts.Positive / totalComments) *
+            100
+          ).toFixed(2);
+          const negativePercentage = (
+            (sentimentCounts.Negative / totalComments) *
+            100
+          ).toFixed(2);
+          const neutralPercentage = (
+            (sentimentCounts.Neutral / totalComments) *
+            100
+          ).toFixed(2);
+
+          const speed = 30;
+          const circularProgress =
+            document.querySelectorAll(".circular-progress");
+          const progressValue = document.querySelectorAll(".progress-value");
+
+          circularProgress.forEach((element, i) => {
+            let mood = element.classList.item(1);
+            let progressEndValue = 0;
+
+            if (mood === "positive") {
+              progressEndValue = positivePercentage;
+            } else if (mood === "negative") {
+              progressEndValue = negativePercentage;
+            } else {
+              progressEndValue = neutralPercentage;
+            }
+
+            let progressStartValue = 0;
+
+            let progress = setInterval(() => {
+              if (progressStartValue < progressEndValue) {
+                progressStartValue++;
+                progressValue[i].textContent = `${progressStartValue}%`;
+                element.style.background = `conic-gradient(#7d2ae8 ${
+                  progressStartValue * 3.6
+                }deg, #ededed 0deg)`;
+              } else {
+                clearInterval(progress);
+              }
+            }, speed);
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
